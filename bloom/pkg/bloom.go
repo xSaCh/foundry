@@ -2,6 +2,7 @@ package pkg
 
 import (
 	"foundry/bloom/pkg/hash"
+	"math"
 
 	"github.com/bits-and-blooms/bitset"
 )
@@ -25,6 +26,15 @@ func NewBloomFilter(capacity uint, hashCount uint) *BloomFilter {
 		bloom.hashes[i] = hash.HashFactory(hash.MurmurHashType, uint32(i+69))
 	}
 	return bloom
+}
+
+func NewBloomFilterFromErrorRate(capacity uint, errorRate float64) *BloomFilter {
+	lnError := math.Log(errorRate)
+	//optimal number of hash functions =  ceil(-ln(error_rate) / ln(2))
+	optimalFunctions := math.Ceil(-lnError / math.Ln2)
+	//number of bits in the filter = capacity * -ln(error_rate) / ln(2)^2.
+	numBits := float64(capacity) * -lnError / (math.Ln2 * math.Ln2)
+	return NewBloomFilter(uint(numBits), uint(optimalFunctions))
 }
 
 func (b *BloomFilter) Bits() *bitset.BitSet {
