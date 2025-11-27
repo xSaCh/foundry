@@ -2,52 +2,54 @@ package pkg
 
 import (
 	"foundry/bloom/pkg/hash"
+
+	"github.com/bits-and-blooms/bitset"
 )
 
 type BloomFilter struct {
 	HashCount uint
-	Capacity  uint32
+	Capacity  uint
 
 	hashes []hash.Hash
-	bits   []bool
+	bits   *bitset.BitSet
 }
 
-func NewBloomFilter(capacity uint32, hashCount uint) *BloomFilter {
+func NewBloomFilter(capacity uint, hashCount uint) *BloomFilter {
 	bloom := &BloomFilter{
 		Capacity:  capacity,
 		HashCount: hashCount,
 	}
 	bloom.hashes = make([]hash.Hash, hashCount)
-	bloom.bits = make([]bool, capacity)
+	bloom.bits = bitset.New(capacity)
 	for i := 0; i < int(hashCount); i++ {
 		bloom.hashes[i] = hash.HashFactory(hash.MurmurHashType, uint32(i+69))
 	}
 	return bloom
 }
 
-func (b *BloomFilter) Bits() []bool {
+func (b *BloomFilter) Bits() *bitset.BitSet {
 	return b.bits
 }
 
 func (b *BloomFilter) AddItem(item []byte) {
 	calculatedHashes := b.computeHashes(item)
 	for _, hash := range calculatedHashes {
-		b.bits[hash] = true
+		b.bits.Set(hash)
 	}
 }
 
 func (b *BloomFilter) Exists(item []byte) bool {
 	calculatedHashes := b.computeHashes(item)
 	for _, hash := range calculatedHashes {
-		if !b.bits[hash] {
+		if !b.bits.Test(hash) {
 			return false
 		}
 	}
 	return true
 }
 
-func (b *BloomFilter) computeHashes(item []byte) []uint32 {
-	result := make([]uint32, b.HashCount)
+func (b *BloomFilter) computeHashes(item []byte) []uint {
+	result := make([]uint, b.HashCount)
 	for i, hasher := range b.hashes {
 		result[i] = hasher.Compute(item) % b.Capacity
 	}

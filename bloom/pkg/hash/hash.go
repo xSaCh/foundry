@@ -7,7 +7,7 @@ const (
 )
 
 type Hash interface {
-	Compute(data []byte) uint32
+	Compute(data []byte) uint
 }
 
 func HashFactory(hashType HashType, seed uint32) Hash {

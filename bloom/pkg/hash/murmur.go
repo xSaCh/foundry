@@ -11,9 +11,8 @@ type MurmurHash struct {
 func NewMurmurHash(seed uint32) *MurmurHash {
 	return &MurmurHash{seed: seed}
 }
-func (m *MurmurHash) Compute(data []byte) uint32 {
+func (m *MurmurHash) Compute(data []byte) uint {
 	hasher := murmur3.New32WithSeed(m.seed)
 	hasher.Write(data)
-	return hasher.Sum32()
-	// return murmur3.Sum32(data)
+	return uint(hasher.Sum32())
 }
